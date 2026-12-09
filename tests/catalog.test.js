@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {products,flavors,categories,shapes,packaging} from '../lib/catalog.js';
+import {boxPrice,line,total,positive,orderText,whatsappUrl,safeUrl} from '../lib/order.js';
+test('all 18 approved flavors have actual images',()=>{assert.equal(flavors.length,18);for(const x of flavors)assert.ok(existsSync('public'+decodeURIComponent(x.image)),x.name)});
+test('all catalog and option images exist',()=>{for(const x of [...products,...categories,...shapes,...packaging])assert.ok(existsSync('public'+decodeURIComponent(x.image)),x.name)});
+test('all five date package prices are correct',()=>{assert.deepEqual(products.filter(p=>p.category==='dates').map(p=>[p.pieces,p.price]),[[64,192],[36,108],[25,75],[16,48],[9,27]])});
+test('all five assorted packages have approved small and large prices',()=>{assert.deepEqual(products.filter(p=>p.category==='assorted').map(p=>[p.pieces,p.prices.small,p.prices.large]),[[64,130,192],[36,70,110],[25,50,75],[16,30,45],[12,25,35]])});
+test('ordinary and colored chocolate totals',()=>{assert.equal(boxPrice(7,false),14);assert.equal(boxPrice(7,true),17.5);assert.equal(boxPrice(24,true),60)});
+test('only positive safe integer quantity is accepted',()=>{for(const x of [0,-1,1.3,NaN,Infinity,''])assert.equal(positive(x),false);assert.equal(positive(100000),true)});
+test('variant keys distinguish products and size; quantity totals are correct',()=>{const p=products.find(x=>x.id==='assorted-25');const small=line(p,2,'small'),large=line(p,1,'large');assert.notEqual(small.key,large.key);assert.equal(total([small,large]),175);assert.ok(orderText([small,large],'هدية').includes('هدية'))});
+test('whatsapp preview stays unavailable until a number is supplied',()=>{assert.equal(whatsappUrl('',[]),null);assert.equal(whatsappUrl('not a number',[]),null)});
+test('whatsapp URL safely encodes Arabic order and includes delivery note',()=>{const u=new URL(whatsappUrl('+970 599 000 000',[line(products[0])],'ملاحظة & سؤال'));assert.equal(u.hostname,'wa.me');assert.equal(u.pathname,'/970599000000');assert.ok(u.searchParams.get('text').includes('ملاحظة & سؤال'));assert.ok(u.searchParams.get('text').includes('تكلفة التوصيل'))});
+test('no unsafe download URL',()=>{assert.equal(safeUrl('javascript:alert(1)'),null);assert.equal(safeUrl(''),null);assert.equal(safeUrl('https://example.com/app.apk'),'https://example.com/app.apk')});
