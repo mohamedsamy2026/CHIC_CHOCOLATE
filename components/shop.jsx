@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "./navigation-link";
 import { useSearchParams } from "next/navigation";
 import { matchesProduct } from "@/lib/product-search";
@@ -118,6 +118,46 @@ export function Shop() {
     [view, setView] = useState("grid"),
     [quick, setQuick] = useState(null),
     [filterOpen, setFilterOpen] = useState(false);
+  const categoryStripRef = useRef(null);
+
+  useEffect(() => {
+    const strip = categoryStripRef.current;
+    if (!strip) return;
+
+    const wrapper = strip.parentElement;
+
+    const updateScrollbar = () => {
+      const total = strip.scrollWidth;
+      const visible = strip.clientWidth;
+      const maxScroll = Math.max(0, total - visible);
+      const scroll = Math.min(Math.abs(strip.scrollLeft), maxScroll);
+
+      if (!total) return;
+
+      wrapper.dataset.scrollable = String(maxScroll > 1);
+
+      wrapper.style.setProperty("--thumb-width", `${(visible / total) * 100}%`);
+
+      wrapper.style.setProperty(
+        "--thumb-position",
+        `${(scroll / total) * 100}%`,
+      );
+    };
+
+    const observer = new ResizeObserver(updateScrollbar);
+
+    observer.observe(strip);
+    strip.addEventListener("scroll", updateScrollbar, {
+      passive: true,
+    });
+
+    updateScrollbar();
+
+    return () => {
+      observer.disconnect();
+      strip.removeEventListener("scroll", updateScrollbar);
+    };
+  }, []);
   useEffect(() => {
     setQ(params.get("q") || "");
     setCat(params.get("category") || "");
@@ -126,7 +166,6 @@ export function Shop() {
   const filtered = useMemo(() => {
     let a = products.filter((p) => {
       const f = flavors.find((x) => x.id === flavor);
-
 
       return (
         (!cat || p.category === cat) &&
@@ -160,24 +199,29 @@ export function Shop() {
         title="المتجر"
         subtitle="اكتشف مجموعتنا الكاملة من الشوكولاتة، واختر ما يناسب ذوقك ومناسباتك."
       />
-      <div className="wide shop-category-strip">
-        <button
-          className={`shop-category ${!cat ? "chosen" : ""}`}
-          onClick={() => setCat("")}
-        >
-          <Pic src={photo("Shop_Hero_Chocolate")} alt="" />
-          <strong>جميع المنتجات</strong>
-        </button>
-        {categories.map((c) => (
+      <div className="wide shop-category-wrap">
+        <div className="shop-category-strip" ref={categoryStripRef}>
           <button
-            className={`shop-category ${cat === c.id ? "chosen" : ""}`}
-            key={c.id}
-            onClick={() => setCat(c.id)}
+            className={`shop-category ${!cat ? "chosen" : ""}`}
+            onClick={() => setCat("")}
           >
-            <Pic src={c.image} alt="" />
-            <strong>{c.name}</strong>
+            <Pic src={photo("Shop_Hero_Chocolate")} alt="" />
+            <strong>جميع المنتجات</strong>
           </button>
-        ))}
+          {categories.map((c) => (
+            <button
+              className={`shop-category ${cat === c.id ? "chosen" : ""}`}
+              key={c.id}
+              onClick={() => setCat(c.id)}
+            >
+              <Pic src={c.image} alt="" />
+              <strong>{c.name}</strong>
+            </button>
+          ))}
+        </div>
+        <div className="shop-category-scrollbar" aria-hidden="true">
+          <span />
+        </div>
       </div>
       <section className="wide section-pad">
         <div className="shop-head">
@@ -411,7 +455,12 @@ export function ProductDetails({ product: p }) {
               onClick={() => setZoom(true)}
               aria-label="تكبير صورة المنتج"
             >
-              <Pic src={images[active]} alt={p.name} priority={active === 0} sizes="(max-width: 800px) 92vw, 45vw" />
+              <Pic
+                src={images[active]}
+                alt={p.name}
+                priority={active === 0}
+                sizes="(max-width: 800px) 92vw, 45vw"
+              />
             </button>
             <div className="detail-thumbs">
               {images.map((src, i) => (
@@ -421,7 +470,11 @@ export function ProductDetails({ product: p }) {
                   onClick={() => setActive(i)}
                   aria-label={`صورة ${i + 1}`}
                 >
-                  <Pic src={src} alt="" sizes="(max-width: 540px) 22vw, 120px" />
+                  <Pic
+                    src={src}
+                    alt=""
+                    sizes="(max-width: 540px) 22vw, 120px"
+                  />
                 </button>
               ))}
             </div>

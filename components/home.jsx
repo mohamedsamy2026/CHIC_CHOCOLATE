@@ -158,7 +158,11 @@ function Categories() {
         <div className="category-grid">
           {categories.map((c) => (
             <Link className="category-card" href={c.href} key={c.id}>
-              <Pic src={c.image} alt={c.name} sizes="(max-width: 540px) 46vw, 23vw" />
+              <Pic
+                src={c.image}
+                alt={c.name}
+                sizes="(max-width: 540px) 46vw, 23vw"
+              />
               <div className="category-label">
                 <div className="round-icon">
                   <Icon name={c.icon} />
@@ -212,9 +216,8 @@ function FlavorStrip() {
         </Title>
         <div className="flavor-pills">
           <Link className="flavor-pill view-flavors" href="/flavors">
-            عرض جميع
-            <br />
-            النكهات <Icon name="left" size={16} />
+            <span>عرض جميع النكهات</span>
+            <Icon name="left" size={16} />
           </Link>
           {picked.map((f) => (
             <Link
@@ -412,11 +415,15 @@ function Reviews() {
             1000: { slidesPerView: 3, spaceBetween: 24 },
           }}
           pagination={{ clickable: true }}
-          autoplay={reduced ? false : {
-            delay: 3000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: false,
-          }}
+          autoplay={
+            reduced
+              ? false
+              : {
+                  delay: 3000,
+                  disableOnInteraction: false,
+                  pauseOnMouseEnter: false,
+                }
+          }
           className="!pt-3 !pb-10 cursor-pointer"
         >
           {reviews.map((review) => (
