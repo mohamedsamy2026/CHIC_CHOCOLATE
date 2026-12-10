@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import Link from "./navigation-link";
 import Image from "next/image";
 import {
@@ -175,9 +175,23 @@ export function Pic({
         preload={priority}
         quality={priority ? 85 : 75}
         className={priority ? undefined : "chic-loaded-image"}
-        onLoad={priority ? undefined : (e) => e.currentTarget.classList.add("is-loaded")}
-        onError={priority ? undefined : (e) => e.currentTarget.classList.add("is-loaded")}
-        ref={priority ? undefined : (img) => { if (img?.complete) img.classList.add("is-loaded"); }}
+        onLoad={
+          priority
+            ? undefined
+            : (e) => e.currentTarget.classList.add("is-loaded")
+        }
+        onError={
+          priority
+            ? undefined
+            : (e) => e.currentTarget.classList.add("is-loaded")
+        }
+        ref={
+          priority
+            ? undefined
+            : (img) => {
+                if (img?.complete) img.classList.add("is-loaded");
+              }
+        }
         sizes={sizes}
         style={{ objectFit: fit }}
       />
@@ -412,7 +426,11 @@ export function ProductCard({ product: p, compact = false, onQuick }) {
     <article className={`product-card ${compact ? "compact" : ""}`}>
       <div className="product-photo">
         <Link href={href} aria-label={p.name}>
-          <Pic src={p.image} alt={p.name} sizes="(max-width: 699px) 45vw, (max-width: 999px) 30vw, 24vw" />
+          <Pic
+            src={p.image}
+            alt={p.name}
+            sizes="(max-width: 699px) 45vw, (max-width: 999px) 30vw, 24vw"
+          />
         </Link>
         <Favorite id={p.id} className="product-heart" />
         {!compact && (
@@ -630,10 +648,12 @@ export function PageHero({ title, subtitle, image, children }) {
   );
 }
 export function Accordion({ items }) {
+  const groupId = useId();
+
   return (
     <div className="accordion">
       {items.map(([q, a]) => (
-        <details key={q}>
+        <details key={q} name={groupId}>
           <summary>
             {q}
             <Icon name="down" size={17} />

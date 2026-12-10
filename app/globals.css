@@ -5313,7 +5313,7 @@ button:disabled {
 }
 
 .app-promo .btn {
-  font-size: clamp(12px, 1.1vw, 16px);
+  font-size: clamp(11px, 1.1vw, 16px);
   line-height: 1.5;
   padding-inline: 12px;
   gap: 7px;
@@ -5341,4 +5341,89 @@ button:disabled {
     left: 24px;
   }
 
+}
+
+
+@media (max-width: 540px) {
+  .detail-actions > .btn-whatsapp,
+  .summary-card > .btn-whatsapp,
+  .dialog-inner:has(> .quick-photo) .btn-whatsapp {
+    font-size: 0.75rem;
+    padding-inline: 8px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .detail-actions > .btn-whatsapp svg,
+  .summary-card > .btn-whatsapp svg,
+  .dialog-inner:has(> .quick-photo) .btn-whatsapp svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero-copy .hero-buttons .btn[href="/occasions"] {
+    font-size: 0.75rem;
+    padding-inline: 8px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .hero-copy .hero-buttons .btn[href="/occasions"] svg {
+    width: 17px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .story {
+    position: relative;
+    grid-template-columns: 1fr;
+    gap: 0;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  .story > .picture {
+    display: block;
+    grid-row: 1;
+    width: 100%;
+    aspect-ratio: 1.5;
+    border-radius: 18px 18px 0 0;
+
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 55%,
+      #0009 78%,
+      transparent 100%
+    );
+  }
+
+  .story > div:first-child {
+    position: relative;
+    grid-row: 2;
+    z-index: 1;
+    margin-top: -45px;
+    padding: 0 18px 18px;
+    text-align: center;
+  }
+
+  .story p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .story .btn {
+    width: auto;
+    min-width: 170px;
+    min-height: 44px;
+    font-size: 0.85rem;
+    padding-inline: 20px;
+    white-space: nowrap;
+  }
 }
