@@ -1,0 +1,821 @@
+{
+  "categories": [
+    {
+      "id": "custom",
+      "name": "شوكولاتة حسب ذوقك",
+      "href": "/custom-box",
+      "image": "/images/photos/Category_Custom_Chocolate.webp",
+      "icon": "chocolate"
+    },
+    {
+      "id": "dates",
+      "name": "تمر مغطس بالشوكولاتة",
+      "href": "/chocolate-dates",
+      "image": "/images/photos/Category_Dates.webp",
+      "icon": "leaf"
+    },
+    {
+      "id": "assorted",
+      "name": "بكجات متنوعة",
+      "href": "/assorted-boxes",
+      "image": "/images/photos/Category_Assorted.webp",
+      "icon": "gift"
+    },
+    {
+      "id": "occasions",
+      "name": "شوكولاتة المناسبات",
+      "href": "/occasions",
+      "image": "/images/photos/Category_Occasions.webp",
+      "icon": "cake"
+    }
+  ],
+  "colors": [
+    [
+      "وردي",
+      "#e49f9d"
+    ],
+    [
+      "أزرق",
+      "#5b94c5"
+    ],
+    [
+      "أخضر",
+      "#879653"
+    ],
+    [
+      "ذهبي",
+      "#d4a843"
+    ],
+    [
+      "أبيض",
+      "#f4e7d0"
+    ],
+    [
+      "بنفسجي",
+      "#77506d"
+    ],
+    [
+      "أحمر",
+      "#ad3b46"
+    ]
+  ],
+  "faq": [
+    [
+      "كيف يمكنني تقديم طلب؟",
+      "اختر المنتج أو خصّص علبتك، ثم اضغط اطلب عبر واتساب. يمكنك أيضًا جمع المنتجات في السلة وإرسالها برسالة واحدة.",
+      true
+    ],
+    [
+      "ما مدة تجهيز الطلب؟",
+      "طلبات المناسبات تحتاج إلى 24–48 ساعة للتجهيز. تُناقش تفاصيل بقية الطلبات عبر واتساب.",
+      true
+    ],
+    [
+      "هل يمكن تخصيص الشوكولاتة للمناسبات؟",
+      "نعم، اختر نوع المناسبة والألوان والعبارة المطلوبة والكمية. أرسل الصور المرجعية داخل واتساب.",
+      true
+    ],
+    [
+      "هل التوصيل متاح لجميع المناطق؟",
+      "التوصيل لجميع مناطق فلسطين. يتم الاتفاق على التكلفة والتفاصيل عبر واتساب.",
+      true
+    ],
+    [
+      "هل أحتاج إلى حساب للطلب؟",
+      "لا. يمكنك التسوق وحفظ السلة والمفضلة من متصفحك ثم التواصل عبر واتساب.",
+      true
+    ],
+    [
+      "كيف تُحسب تكلفة العلبة والتغليف؟",
+      "يُحسب السعر الأساسي للشوكولاتة وفق العدد والنوع. تفاصيل التكلفة الإضافية للعلبة والتغليف تؤكد عبر واتساب.",
+      true
+    ]
+  ],
+  "featured": [
+    "assorted-64",
+    "dates-25",
+    "assorted-25",
+    "assorted-16",
+    "dates-36"
+  ],
+  "flavors": [
+    {
+      "id": "dubai",
+      "name": "دبي شوكولاتة",
+      "image": "/images/legacy/chocolatetypeimg/dubai%20chocolate.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "caramel",
+      "name": "كراميل",
+      "image": "/images/legacy/chocolatetypeimg/caramel.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "rafaello",
+      "name": "رافايلو",
+      "image": "/images/legacy/chocolatetypeimg/rafaello.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "hazelnut",
+      "name": "بندق",
+      "image": "/images/legacy/chocolatetypeimg/hazelnuts.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "oreo",
+      "name": "أوريو",
+      "image": "/images/legacy/chocolatetypeimg/Oreo.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "cheesecake",
+      "name": "تشيز كيك",
+      "image": "/images/legacy/chocolatetypeimg/cheescake.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "nuts",
+      "name": "مكسرات",
+      "image": "/images/legacy/chocolatetypeimg/nuts.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "mastic",
+      "name": "مستكة",
+      "image": "/images/legacy/chocolatetypeimg/Mastic.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "coffee",
+      "name": "قهوة",
+      "image": "/images/legacy/chocolatetypeimg/coffee.webp",
+      "mood": "غني"
+    },
+    {
+      "id": "ferrero",
+      "name": "فيريرو",
+      "image": "/images/legacy/chocolatetypeimg/ferrero.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "lotus",
+      "name": "لوتس",
+      "image": "/images/legacy/chocolatetypeimg/lotus.webp",
+      "mood": "مقرمش"
+    },
+    {
+      "id": "pistachio",
+      "name": "فستق",
+      "image": "/images/legacy/chocolatetypeimg/pistachio.webp",
+      "mood": "غني"
+    },
+    {
+      "id": "peanut",
+      "name": "كراميل وزبدة الفول السوداني",
+      "image": "/images/legacy/chocolatetypeimg/caramelandpeanutbutter.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "red-velvet",
+      "name": "ريد فلفت",
+      "image": "/images/legacy/chocolatetypeimg/redvelvet.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "kinder",
+      "name": "كيندر",
+      "image": "/images/legacy/chocolatetypeimg/kinder.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "blueberry",
+      "name": "توت أزرق",
+      "image": "/images/legacy/chocolatetypeimg/blueberry.webp",
+      "mood": "كريمي"
+    },
+    {
+      "id": "hazelnut-caramel",
+      "name": "بندق وكراميل",
+      "image": "/images/legacy/chocolatetypeimg/caramelandhazelnuts.webp",
+      "mood": "غني"
+    },
+    {
+      "id": "crunchy",
+      "name": "كرانشي",
+      "image": "/images/legacy/chocolatetypeimg/crunchy.webp",
+      "mood": "مقرمش"
+    }
+  ],
+  "navPages": [
+    [
+      "/",
+      "الرئيسية"
+    ],
+    [
+      "/shop",
+      "المتجر"
+    ],
+    [
+      "/occasions",
+      "المناسبات"
+    ],
+    [
+      "/custom-box",
+      "صمم علبتك"
+    ],
+    [
+      "/flavors",
+      "النكهات"
+    ],
+    [
+      "/about",
+      "من نحن"
+    ],
+    [
+      "/contact",
+      "تواصل معنا"
+    ],
+    [
+      "/faq",
+      "الأسئلة الشائعة"
+    ],
+    [
+      "/privacy",
+      "سياسة الخصوصية"
+    ],
+    [
+      "/delivery-policy",
+      "سياسة الطلب والتوصيل"
+    ],
+    [
+      "/download-app",
+      "تحميل التطبيق"
+    ],
+    [
+      "/cart",
+      "السلة"
+    ],
+    [
+      "/wishlist",
+      "المفضلة"
+    ],
+    [
+      "/chocolate-dates",
+      "التمر المغطس"
+    ],
+    [
+      "/assorted-boxes",
+      "البكجات المتنوعة"
+    ]
+  ],
+  "occasions": [
+    {
+      "id": "wedding",
+      "name": "زواج",
+      "image": "/images/photos/Wedding_Photography.webp",
+      "icon": "rings"
+    },
+    {
+      "id": "birthday",
+      "name": "أعياد الميلاد",
+      "image": "/images/photos/Birthday_Photography.webp",
+      "icon": "cake"
+    },
+    {
+      "id": "graduation",
+      "name": "تخرج",
+      "image": "/images/photos/Graduation_Photography.webp",
+      "icon": "graduation"
+    },
+    {
+      "id": "baby",
+      "name": "مولود جديد",
+      "image": "/images/photos/Shop_Occasion_Chocolate.webp",
+      "icon": "baby"
+    },
+    {
+      "id": "engagement",
+      "name": "خطوبة",
+      "image": "/images/photos/Category_Occasions.webp",
+      "icon": "heart"
+    },
+    {
+      "id": "ramadan",
+      "name": "رمضان",
+      "image": "/images/photos/Ramadan_Photography.webp",
+      "icon": "moon"
+    },
+    {
+      "id": "eid",
+      "name": "الأعياد",
+      "image": "/images/photos/Eid_Photography.webp",
+      "icon": "gift"
+    },
+    {
+      "id": "other",
+      "name": "مناسبة أخرى",
+      "image": "/images/photos/Occasions_Gift_Box.webp",
+      "icon": "gift"
+    }
+  ],
+  "packaging": [
+    {
+      "id": "classic",
+      "name": "تغليف كلاسيكي",
+      "image": "/images/photos/Packaging_Classic.webp",
+      "extra": null
+    },
+    {
+      "id": "premium",
+      "name": "تغليف فاخر",
+      "image": "/images/photos/Packaging_Luxury.webp",
+      "extra": null
+    },
+    {
+      "id": "occasion",
+      "name": "تغليف مناسبات",
+      "image": "/images/photos/Shop_Occasion_Chocolate.webp",
+      "extra": null
+    },
+    {
+      "id": "transparent",
+      "name": "تغليف شفاف",
+      "image": "/images/photos/Packaging_Transparent.webp",
+      "extra": null
+    }
+  ],
+  "products": [
+    {
+      "id": "dates-64",
+      "category": "dates",
+      "name": "البكج العائلي — تمر مغطس",
+      "pieces": 64,
+      "price": 192,
+      "image": "/images/photos/Dates_Box_25.webp",
+      "available": true,
+      "description": "بكج تمر مغطس بالشوكولاتة مناسب للهدايا والضيافة."
+    },
+    {
+      "id": "dates-36",
+      "category": "dates",
+      "name": "بكج الضيافة — تمر مغطس",
+      "pieces": 36,
+      "price": 108,
+      "image": "/images/photos/Dates_Platter.webp",
+      "available": true,
+      "description": "بكج تمر مغطس بالشوكولاتة مناسب للهدايا والضيافة."
+    },
+    {
+      "id": "dates-25",
+      "category": "dates",
+      "name": "بكج متوسط — تمر مغطس",
+      "pieces": 25,
+      "price": 75,
+      "image": "/images/photos/Featured_Dates.webp",
+      "available": true,
+      "description": "بكج تمر مغطس بالشوكولاتة مناسب للهدايا والضيافة."
+    },
+    {
+      "id": "dates-16",
+      "category": "dates",
+      "name": "بكج العائلة — تمر مغطس",
+      "pieces": 16,
+      "price": 48,
+      "image": "/images/photos/Dates_Closed_Gift_Box.webp",
+      "available": true,
+      "description": "بكج تمر مغطس بالشوكولاتة مناسب للهدايا والضيافة."
+    },
+    {
+      "id": "dates-9",
+      "category": "dates",
+      "name": "بكج صغير — تمر مغطس",
+      "pieces": 9,
+      "price": 27,
+      "image": "/images/photos/Category_Dates.webp",
+      "available": true,
+      "description": "بكج تمر مغطس بالشوكولاتة مناسب للهدايا والضيافة."
+    },
+    {
+      "id": "assorted-64",
+      "category": "assorted",
+      "name": "بكج عائلي",
+      "pieces": 64,
+      "price": 192,
+      "prices": {
+        "small": 130,
+        "large": 192
+      },
+      "image": "/images/photos/Featured_Family_Box.webp",
+      "available": true,
+      "description": "تشكيلة متنوعة من قطع الشوكولاتة، اختر حجم الحبة المناسب لك."
+    },
+    {
+      "id": "assorted-36",
+      "category": "assorted",
+      "name": "بكج الضيافة",
+      "pieces": 36,
+      "price": 110,
+      "prices": {
+        "small": 70,
+        "large": 110
+      },
+      "image": "/images/photos/Shop_Family_Box.webp",
+      "available": true,
+      "description": "تشكيلة متنوعة من قطع الشوكولاتة، اختر حجم الحبة المناسب لك."
+    },
+    {
+      "id": "assorted-25",
+      "category": "assorted",
+      "name": "بكج متنوع فاخر",
+      "pieces": 25,
+      "price": 75,
+      "prices": {
+        "small": 50,
+        "large": 75
+      },
+      "image": "/images/photos/Featured_Assorted_25.webp",
+      "available": true,
+      "description": "تشكيلة متنوعة من قطع الشوكولاتة، اختر حجم الحبة المناسب لك."
+    },
+    {
+      "id": "assorted-16",
+      "category": "assorted",
+      "name": "بكج كلاسيك",
+      "pieces": 16,
+      "price": 45,
+      "prices": {
+        "small": 30,
+        "large": 45
+      },
+      "image": "/images/photos/Shop_Classic_Gift_Box.webp",
+      "available": true,
+      "description": "تشكيلة متنوعة من قطع الشوكولاتة، اختر حجم الحبة المناسب لك."
+    },
+    {
+      "id": "assorted-12",
+      "category": "assorted",
+      "name": "بكج صغير",
+      "pieces": 12,
+      "price": 35,
+      "prices": {
+        "small": 25,
+        "large": 35
+      },
+      "image": "/images/photos/Category_Assorted.webp",
+      "available": true,
+      "description": "تشكيلة متنوعة من قطع الشوكولاتة، اختر حجم الحبة المناسب لك."
+    },
+    {
+      "id": "custom-chocolate",
+      "category": "custom",
+      "name": "شوكولاتة حسب ذوقك",
+      "price": 2,
+      "image": "/images/photos/Category_Custom_Chocolate.webp",
+      "available": true,
+      "description": "اختر نكهاتك وكمياتك وألوانك لتكوين علبتك."
+    },
+    {
+      "id": "occasion-chocolate",
+      "category": "occasions",
+      "name": "شوكولاتة المناسبات",
+      "price": 3,
+      "image": "/images/photos/Shop_Occasion_Chocolate.webp",
+      "available": true,
+      "description": "شوكولاتة مخصصة لمناسبتك، مع اختيار الألوان والعبارات والتغليف."
+    }
+  ],
+  "shapes": [
+    {
+      "id": "rectangle",
+      "name": "مستطيل",
+      "image": "/images/options/Box_Rectangle.webp",
+      "extra": null
+    },
+    {
+      "id": "square",
+      "name": "مربع",
+      "image": "/images/options/Box_Square.webp",
+      "extra": null
+    },
+    {
+      "id": "round",
+      "name": "دائري",
+      "image": "/images/options/Box_Round.webp",
+      "extra": null
+    },
+    {
+      "id": "heart",
+      "name": "قلب",
+      "image": "/images/options/Box_Heart.webp",
+      "extra": null
+    },
+    {
+      "id": "hexagon",
+      "name": "سداسي",
+      "image": "/images/options/Box_Hexagonal.webp",
+      "extra": null
+    }
+  ],
+  "slots": [
+    [
+      "الصفحة الرئيسية",
+      "الهيرو — الشريحة الأولى",
+      "Hero_Box_Photography"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "الهيرو — الشريحة الثانية",
+      "Occasion_Hero_Box"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "الهيرو — الشريحة الثالثة",
+      "Custom_Box_Banner_Photo"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "صمم علبتك",
+      "Custom_Box_Banner_Photo"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "اكتشف عالم النكهات",
+      "Flavor_Section_Chocolate"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "شوكولاتة لكل مناسبة",
+      "Occasions_Gift_Box"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "كيف نجهز شوكولاتتنا — الكاكاو",
+      "Cocoa_Beans"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "كيف نجهز شوكولاتتنا — الصب",
+      "Making_Chocolate_Pour"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "كيف نجهز شوكولاتتنا — التزيين",
+      "Making_Decoration"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "قصتنا",
+      "Story_Chocolate_Photo"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "كيف تطلب من الموقع",
+      "Order_Chocolate_Photo"
+    ],
+    [
+      "الصفحة الرئيسية",
+      "صورة التطبيق الترويجية",
+      "Featured_Assorted_25"
+    ],
+    [
+      "الصفحات الداخلية",
+      "المتجر — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صمم علبتك — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صمم علبتك — معاينة العلبة",
+      "Builder_Box_Preview"
+    ],
+    [
+      "الصفحات الداخلية",
+      "التمر المغطس — الهيرو",
+      "Dates_Hero_Photography"
+    ],
+    [
+      "الصفحات الداخلية",
+      "التمر المغطس — صورة القسم",
+      "Dates_Chocolate_Pour"
+    ],
+    [
+      "الصفحات الداخلية",
+      "البكجات — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "البكجات — صورة القسم",
+      "Featured_Assorted_25"
+    ],
+    [
+      "الصفحات الداخلية",
+      "المناسبات — الهيرو",
+      "Occasion_Hero_Box"
+    ],
+    [
+      "الصفحات الداخلية",
+      "النكهات — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "من نحن — الهيرو",
+      "Hero_Box_Photography"
+    ],
+    [
+      "الصفحات الداخلية",
+      "من نحن — قصتنا",
+      "Product_Detail_Hero"
+    ],
+    [
+      "الصفحات الداخلية",
+      "من نحن — تجهيز الطلب 1",
+      "Cocoa_Beans"
+    ],
+    [
+      "الصفحات الداخلية",
+      "من نحن — تجهيز الطلب 2",
+      "Making_Chocolate_Pour"
+    ],
+    [
+      "الصفحات الداخلية",
+      "من نحن — تجهيز الطلب 3",
+      "Making_Decoration"
+    ],
+    [
+      "الصفحات الداخلية",
+      "تواصل معنا — الهيرو",
+      "Occasions_Gift_Box"
+    ],
+    [
+      "الصفحات الداخلية",
+      "السلة — الهيرو",
+      "Product_Detail_Hero"
+    ],
+    [
+      "الصفحات الداخلية",
+      "المفضلة — الهيرو",
+      "Custom_Box_Banner_Photo"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صمم علبتك — الشوكولاتة العادية",
+      "Shop_Custom_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صمم علبتك — الشوكولاتة الملونة",
+      "Shop_Occasion_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "الأسئلة الشائعة — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "سياسة الخصوصية — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "سياسة الطلب والتوصيل — الهيرو",
+      "Shop_Hero_Chocolate"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صور تفاصيل المنتجات — العلبة المغلقة",
+      "Product_Thumbnail_Closed_Box"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صور تفاصيل المنتجات — التشكيلة",
+      "Product_Thumbnail_Assortment"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صور تفاصيل المنتجات — التمر",
+      "Dates_Platter"
+    ],
+    [
+      "الصفحات الداخلية",
+      "صور تفاصيل المنتجات — الشوكولاتة",
+      "Product_Detail_Hero"
+    ],
+    [
+      "الصفحات الداخلية",
+      "تحميل التطبيق — صورة 1",
+      "Hero_Box_Photography"
+    ],
+    [
+      "الصفحات الداخلية",
+      "تحميل التطبيق — صورة 2",
+      "Custom_Box_Banner_Photo"
+    ],
+    [
+      "الشعار",
+      "شعار الترويسة والفوتر",
+      "/images/brand/CHIC_Header_Lockup_Reference.webp"
+    ],
+    [
+      "الشعار",
+      "الشعار الأصلي",
+      "/images/brand/CHIC_Original_Logo.webp"
+    ]
+  ],
+  "reviews": [
+    [
+      "هديل حمدان",
+      "واضح إنها معمولة بذوق وحب",
+      5
+    ],
+    [
+      "جاسم فرعون",
+      "الطعم رهيب والتغليف فخم جدًا",
+      5
+    ],
+    [
+      "مرح حمدان",
+      "جودة عالية واهتمام بالتفاصيل من أول قطعة لآخرها",
+      5
+    ],
+    [
+      "عروب عوض",
+      "عنجد زاكية، من أول لقمة بتفرق",
+      5
+    ]
+  ],
+  "sizes": [
+    {
+      "id": "12",
+      "name": "صغيرة — 12 قطعة"
+    },
+    {
+      "id": "25",
+      "name": "متوسطة — 25 قطعة"
+    },
+    {
+      "id": "36",
+      "name": "كبيرة — 36 قطعة"
+    },
+    {
+      "id": "64",
+      "name": "64 قطعة"
+    },
+    {
+      "id": "flex",
+      "name": "حجم حسب العدد"
+    }
+  ],
+  "replies": [
+    [
+      "رسالة الترحيب",
+      "أهلًا بك في CHIC CHOCOLATE، كيف يمكننا مساعدتك؟"
+    ],
+    [
+      "رد جاهز",
+      "تحتاج طلبات المناسبات إلى 24–48 ساعة."
+    ],
+    [
+      "رسالة عدم التوفر",
+      "شكرًا لتواصلك. سنرد عليك في أقرب وقت ممكن."
+    ]
+  ],
+  "socials": [
+    [
+      "Instagram",
+      "https://www.instagram.com/?next=%2F&hl=ar"
+    ],
+    [
+      "Snapchat",
+      "https://www.snapchat.com/add/hamdan.haya"
+    ]
+  ],
+  "settings": {
+    "whatsapp": "",
+    "delivery": "جميع مناطق فلسطين",
+    "preparation": "24–48 ساعة لطلبات المناسبات",
+    "hours": "",
+    "support": true,
+    "retention": 10
+  },
+  "prices": {
+    "normal": 2,
+    "colored": 2.5,
+    "occasion": 3
+  },
+  "gallery": [
+    "/images/photos/Gallery_Assorted.webp",
+    "/images/photos/Gallery_Gift_Box.webp",
+    "/images/photos/Gallery_Pralines.webp"
+  ],
+  "media": [],
+  "replacements": {}
+}

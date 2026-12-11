@@ -3,10 +3,12 @@ import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, useTrans
 import { useRouter } from 'next/navigation';
 import Link from './navigation-link';
 import { Icon, Pic } from './ui';
+import {useCatalog} from '@/lib/catalog-context';
 import { searchProducts } from '@/lib/product-search';
 import { money } from '@/lib/order';
 
 export default function LiveSearch({ mobile = false, query, setQuery, onNavigate }) {
+  const {products,categories,flavors}=useCatalog();
   const router = useRouter();
   const root = useRef(null);
   const input = useRef(null);
@@ -17,7 +19,7 @@ export default function LiveSearch({ mobile = false, query, setQuery, onNavigate
   const trimmed = query.trim();
   const deferred = useDeferredValue(trimmed);
   const searching = trimmed !== deferred;
-  const results = useMemo(() => searchProducts(deferred), [deferred]);
+  const results = useMemo(() => searchProducts(deferred,products,categories,flavors), [deferred,products,categories,flavors]);
   const shown = results.slice(0, 5);
   const visible = open && Boolean(trimmed);
   useEffect(() => {

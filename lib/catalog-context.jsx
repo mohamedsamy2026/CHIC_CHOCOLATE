@@ -1,0 +1,11 @@
+'use client';
+import {createContext,useContext,useMemo,useEffect,useState} from 'react';
+import {usePathname} from 'next/navigation';
+import initial from './initial-catalog.json';
+import {settings as defaults} from './catalog';
+export function present(data){const d=data||initial; const byId=new Map(d.products.map(p=>[p.id,p]));const sort=a=>[...a].sort((a,b)=>(a.order??0)-(b.order??0));const settings={...defaults,...d.settings,whatsapp:d.settings?.whatsapp??defaults.whatsapp,instagram:d.socials.find(x=>x[0]==='Instagram')?.[1]||'',snapchat:d.socials.find(x=>x[0]==='Snapchat')?.[1]||''};return {...d,settings,products:sort(d.products),categories:sort(d.categories),featured:d.featured.map(x=>byId.get(typeof x==='string'?x:x.id)).filter(Boolean),flavors:sort(d.flavors).filter(x=>x.available!==false),shapes:sort(d.shapes).filter(x=>x.available!==false),packaging:sort(d.packaging).filter(x=>x.available!==false),occasions:sort(d.occasions).filter(x=>x.available!==false),sizes:sort(d.sizes).filter(x=>x.available!==false).map(x=>[x.id,x.name]),faqHome:d.faq.filter(x=>x[2]!==false).map(x=>x.slice(0,2)),faq:d.faq.map(x=>x.slice(0,2))};}
+const Context=createContext(present(initial));
+export function CatalogProvider({data,children}){const [current,setCurrent]=useState(data);const path=usePathname();useEffect(()=>{setCurrent(data);},[data]);useEffect(()=>{let cancelled=false;const refresh=()=>fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&!cancelled)setCurrent(d);}).catch(()=>{});window.addEventListener('focus',refresh);return()=>{cancelled=true;window.removeEventListener('focus',refresh);};},[path]);return <Context.Provider value={useMemo(()=>present(current),[current])}>{children}</Context.Provider>}
+export const useCatalog=()=>useContext(Context);
+export function resolveImage(data,src){const seen=new Set();while(data.replacements?.[src]&&!seen.has(src)){seen.add(src);src=data.replacements[src];}return src;}
+export function resolveSlot(data,index,src){const entry=Number.isInteger(index)?data.slots?.[index]?.[2]:null;if(entry)src=entry.startsWith('/')||entry.startsWith('https://')?entry:`/images/photos/${entry}.webp`;return resolveImage(data,src);}

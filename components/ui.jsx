@@ -1,4 +1,5 @@
 "use client";
+import {useCatalog,resolveImage,resolveSlot} from "@/lib/catalog-context";
 import { useEffect, useRef, useState, useId } from "react";
 import Link from "./navigation-link";
 import Image from "next/image";
@@ -159,16 +160,20 @@ export function Icon({ name, size = 22, ...props }) {
 }
 export function Pic({
   src,
+  slot,
   alt = "",
   className = "",
   priority = false,
   fit = "cover",
   sizes = "(max-width: 700px) 90vw, 40vw",
 }) {
+  const data=useCatalog();
+  src=resolveSlot(data,slot,src);
   return (
     <div className={`picture ${className}`}>
       <Image
         key={src}
+        unoptimized={src?.startsWith("https://")}
         src={src}
         alt={alt}
         fill
@@ -199,6 +204,8 @@ export function Pic({
   );
 }
 export function Logo() {
+  const data=useCatalog();
+  const src=resolveSlot(data,40,brand("CHIC_Header_Lockup_Reference"));
   return (
     <Link
       className="brand-lockup"
@@ -206,7 +213,7 @@ export function Logo() {
       aria-label="CHIC CHOCOLATE — الرئيسية"
     >
       <Image
-        src={brand("CHIC_Header_Lockup_Reference")}
+        src={src} unoptimized={src.startsWith("https://")}
         alt="CHIC CHOCOLATE"
         width={190}
         height={72}
@@ -317,9 +324,9 @@ export function copyText(text, message = "تم النسخ") {
     notify(ok ? message : "تعذر النسخ.");
   }
 }
-export function order(items, notes = "") {
+export function order(items, notes = "", number=settings.whatsapp) {
   if (!items.length) return;
-  const url = whatsappUrl(settings.whatsapp, items, notes);
+  const url = whatsappUrl(number, items, notes);
   if (url) window.open(url, "_blank", "noopener,noreferrer");
   else {
     window.dispatchEvent(
@@ -336,11 +343,14 @@ export function OrderButton({
   children = "اطلب عبر واتساب",
   variant = "whatsapp",
 }) {
+  const {settings,products,prices}=useCatalog();
   return (
     <Btn
       variant={variant}
       disabled={disabled || !items.length}
-      onClick={() => order(items, notes)}
+      onClick={async () => {
+        try { const r=await fetch("/api/catalog",{cache:"no-store"});if(!r.ok)throw Error();const latest=await r.json();const checked=items.map(item=>{const p=latest.products.find(x=>x.id===item.productId);if(!p||!p.available)throw Error("يوجد منتج لم يعد متاحًا. يرجى مراجعة السلة.");if(item.pending){if(item.productId==="custom-chocolate"||item.productId==="occasion-chocolate"){const count=Number(item.details.find(x=>x.startsWith("عدد القطع:")||x.startsWith("العدد:"))?.match(/\d+/)?.[0]);const per=item.productId==="occasion-chocolate"?latest.prices.occasion:item.details.includes("نوع الشوكولاتة: ملونة")?latest.prices.colored:latest.prices.normal;if(!count||count*per!==item.price)throw Error("تم تعديل أسعار التخصيص. أعد إنشاء العلبة قبل الطلب.");}return item;}const size=item.key.split(":").at(-1);return {...item,name:p.name,price:p.prices?.[size]??p.price};});if(checked.some((x,i)=>x.price!==items[i].price)){notify("تغيّر السعر. راجع المنتج وأضفه من جديد قبل الطلب.");return;}order(checked,notes,latest.settings.whatsapp); }catch(e){notify(e.message||"تعذر التحقق من الأسعار.");}
+      }}
       title={
         settings.whatsapp
           ? "فتح واتساب"
@@ -628,11 +638,11 @@ export function ProductCarousel({ items, compact = true }) {
     </div>
   );
 }
-export function PageHero({ title, subtitle, image, children }) {
+export function PageHero({ title, subtitle, image, slot, children }) {
   return (
     <section className="page-hero">
       <Pic
-        src={image || photo("Shop_Hero_Chocolate")}
+        src={image || photo("Shop_Hero_Chocolate")} slot={slot}
         priority
         sizes="(max-width: 540px) 100vw, 65vw"
         className="page-hero-photo"

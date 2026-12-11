@@ -3,6 +3,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Shell } from "@/components/shell";
+import { CatalogProvider } from '@/lib/catalog-context';
+import { publicCatalog } from '@/lib/server/catalog';
 import { settings } from "@/lib/catalog";
 import { safeUrl } from "@/lib/order";
 const base = safeUrl(settings.url);
@@ -27,13 +29,14 @@ export const metadata = {
     : { index: false, follow: false },
   icons: { icon: "/icon.png" },
 };
-export default function Layout({ children }) {
+export default async function Layout({ children }) {
+  const data=await publicCatalog();
   return (
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
       {" "}
       <body>
         <noscript><style>{".chic-initial-loading{display:none}"}</style></noscript>
-        <Shell>{children}</Shell>
+        <CatalogProvider data={data}><Shell>{children}</Shell></CatalogProvider>
       </body>
     </html>
   );

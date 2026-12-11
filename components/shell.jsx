@@ -1,6 +1,9 @@
 "use client";
+import {useCatalog,resolveImage} from "@/lib/catalog-context";
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import Link from "./navigation-link";
+import {chatApi,compressChat,loadLive} from "@/lib/chat-client";
+import {SocialIcon} from "./social-icon";
 import LiveSearch from "./live-search";
 import { InitialLoading } from "./loading-ui";
 import { usePathname } from "next/navigation";
@@ -17,18 +20,11 @@ import {
   copyText,
   notify,
 } from "./ui";
-import {
-  categories,
-  navPages,
-  settings,
-  faq,
-  brand,
-  products,
-  occasions,
-} from "@/lib/catalog";
+import { navPages, brand } from "@/lib/catalog";
 import { useShop } from "@/lib/store";
 import { money, total } from "@/lib/order";
 export function Header() {
+  const {categories,occasions,settings}=useCatalog();
   const path = usePathname(),
     [open, setOpen] = useState(false),
     [search, setSearch] = useState(""),
@@ -65,7 +61,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="announcement">
-        <Icon name="truck" size={19} /> التوصيل لجميع مناطق فلسطين
+        <Icon name="truck" size={19} /> التوصيل: {settings.delivery}
       </div>
       <div className="nav-bar">
         <Logo />
@@ -177,6 +173,7 @@ export function Header() {
   );
 }
 export function Footer() {
+  const {settings,socials}=useCatalog();
   return (
     <footer className="footer">
       <div className="footer-grid">
@@ -184,30 +181,8 @@ export function Footer() {
           <Logo />
           <p>عالم من الشوكولاتة، هدايا وتفاصيل تليق بمناسباتك.</p>
           <div className="socials">
-            <a
-              href={`https://wa.me/${settings.whatsapp}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="واتساب"
-            >
-              <Icon name="whatsapp" />
-            </a>
-            <a
-              href={settings.instagram}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="إنستغرام"
-            >
-              <Icon name="instagram" />
-            </a>
-            <a
-              href={settings.snapchat}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="سناب شات"
-            >
-              <Icon name="snapchat" />{" "}
-            </a>
+            {settings.whatsapp && <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noreferrer" aria-label="واتساب"><SocialIcon name="WhatsApp"/></a>}
+            {socials.filter(([name])=>name!=='WhatsApp').map(([name,url])=><a key={name} href={url} target="_blank" rel="noreferrer" aria-label={name}><SocialIcon name={name}/></a>)}
           </div>
         </div>
         <div>
@@ -228,7 +203,7 @@ export function Footer() {
         </div>
         <div>
           <h3>تواصل معنا</h3>
-          <p>التوصيل لجميع مناطق فلسطين</p>
+          <p>التوصيل: {settings.delivery}</p>
           <Link href="/contact">وسائل التواصل</Link>
           <Btn onClick={() => window.dispatchEvent(new Event("chic-chat"))}>
             <Icon name="chat" /> تحدث معنا الآن
@@ -313,11 +288,15 @@ function CartDrawer({ open, onClose }) {
   );
 }
 function Chat({ onClose }) {
+  const {settings,faq,replies}=useCatalog();
   const [name, setName] = useState(""),
     [phone, setPhone] = useState(""),
     [started, setStarted] = useState(false),
     [text, setText] = useState(""),
     [messages, setMessages] = useState([]);
+  const [cid,setCid]=useState(''),[chatError,setChatError]=useState(''),[sending,setSending]=useState(false),[liveConfig,setLiveConfig]=useState(null),[readState,setReadState]=useState(0);
+  const liveRef=useRef(null);
+  const [hasLive,setHasLive]=useState(false);
   const chatBodyRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [attaching, setAttaching] = useState(false);
@@ -334,39 +313,15 @@ function Chat({ onClose }) {
       });
     }
   }, [messages, started]);
-  useEffect(() => {
-    try {
-      const s = JSON.parse(localStorage.getItem("chic-demo-chat") || "null");
-      if (s) {
-        setName(s.name);
-        setPhone(s.phone || "");
-        setStarted(true);
-        setMessages(s.messages || []);
-      }
-    } catch {}
-  }, []);
-  useEffect(() => {
-    if (started)
-      try {
-        localStorage.setItem(
-          "chic-demo-chat",
-          JSON.stringify({
-            name,
-            phone,
-            messages: messages.filter((m) => !m.image),
-          }),
-        );
-      } catch {}
-  }, [started, name, phone, messages]);
-  const send = (t, answer) => {
-    if (!t.trim()) return;
-    setMessages((old) => [
-      ...old,
-      { from: "user", text: t.trim() },
-      ...(answer ? [{ from: "brand", text: answer }] : []),
-    ]);
-    setText("");
-  };
+  const mapMessages=(list,id)=>list.map(m=>({...m,from:m.from==='guest'?'user':'brand',image:m.image?`/api/chat/image?cid=${encodeURIComponent(id)}&mid=${encodeURIComponent(m.id)}`:null}));
+  const applyThread=(r)=>{setCid(r.cid);setName(r.conversation.name);setPhone(r.conversation.phone||'');setReadState(r.conversation.unread||0);setMessages(mapMessages(r.messages,r.cid));setStarted(true);};
+  useEffect(()=>{let cancelled=false;chatApi('thread').then(r=>{if(cancelled)return;applyThread(r);return chatApi('live').then(x=>{if(!cancelled)setLiveConfig(x.live);});}).catch(e=>{if(!cancelled&&e.status!==401&&e.status!==404)setChatError(e.message);});return()=>{cancelled=true;};},[]);
+  useEffect(()=>{if(!cid||!liveConfig)return;let stopped=false,client;setHasLive(false);loadLive().then(async sdk=>{if(!sdk||stopped)return;client=await sdk.connectLive(liveConfig);if(!client||stopped){await client?.close();return;}liveRef.current=client;setHasLive(true);const fail=()=>{if(!stopped)setHasLive(false);};client.messages(cid,rows=>{if(stopped)return;setMessages(mapMessages(rows,cid));chatApi('mark').catch(()=>{});},fail);client.conversation(cid,c=>{if(stopped)return;if(!c){setStarted(false);setCid('');setMessages([]);setChatError('تم إغلاق سجل هذه المحادثة. يمكنك بدء محادثة جديدة.');}else setReadState(c.unread||0);},fail);}).catch(()=>{if(!stopped)setHasLive(false);});return()=>{stopped=true;liveRef.current=null;client?.close().catch(()=>{});};},[cid,liveConfig]);
+  useEffect(()=>{if(!started||hasLive)return;let stopped=false;const timer=setInterval(()=>{if(document.visibilityState!=='visible')return;chatApi('thread').then(r=>{if(!stopped)applyThread(r);}).catch(e=>{if(stopped)return;if(e.status===404){setStarted(false);setCid('');setMessages([]);}else setChatError(e.message);});},12000);return()=>{stopped=true;clearInterval(timer);};},[started,hasLive]);
+  const begin=async()=>{if(sending)return;setSending(true);setChatError('');try{const r=await chatApi('start',{name,phone});applyThread(r);setLiveConfig(r.live);}catch(e){setChatError(e.message);}finally{setSending(false);}};
+  const send=async(t)=>{if(!t.trim()||sending)return;setSending(true);setChatError('');try{await chatApi('send',{text:t.trim()});setText('');if(!hasLive)applyThread(await chatApi('thread'));}catch(e){setChatError(e.message);}finally{setSending(false);}};
+  const attach=async(file)=>{if(!file||attaching)return;setAttaching(true);setChatError('');try{await chatApi('upload',await compressChat(file));if(!hasLive)applyThread(await chatApi('thread'));}catch(e){setChatError(e.message);}finally{setAttaching(false);}};
+  const greeting=replies.find(r=>r[0]==='رسالة الترحيب')?.[1]||'أهلًا بك في CHIC CHOCOLATE، كيف يمكننا مساعدتك؟';
   return (
     <motion.aside
       className="chat-window"
@@ -388,7 +343,7 @@ function Chat({ onClose }) {
       <div className="chat-body" ref={chatBodyRef}>
         {" "}
         <div className="bubble brand-bubble">
-          أهلًا بك في CHIC CHOCOLATE، كيف يمكننا مساعدتك؟
+          {greeting}
         </div>
         {settings.whatsapp && (
           <a
@@ -401,15 +356,14 @@ function Chat({ onClose }) {
             تواصل معنا عبر واتساب
           </a>
         )}
-        <p className="demo-label">
-          الدعم المباشر عبر واتساب. الرسائل هنا لا تُرسل للإدارة حاليًا.
-        </p>
+        {chatError&&<p className="notice" role="alert">{chatError}</p>}
+        {!settings.support&&<p className="notice">{replies.find(r=>r[0]==='رسالة عدم التوفر')?.[1]||'خدمة العملاء غير متاحة الآن.'}</p>}
         {!started ? (
           <form
             className="chat-form"
             onSubmit={(e) => {
               e.preventDefault();
-              if (name.trim()) setStarted(true);
+              if (name.trim()) begin();
             }}
           >
             <label>
@@ -431,13 +385,13 @@ function Chat({ onClose }) {
                 onChange={(e) => setPhone(e.target.value)}
               />
             </label>
-            <Btn type="submit">ابدأ المحادثة</Btn>
+            <Btn type="submit" disabled={sending||!settings.support}>{sending?"جاري الاتصال...":"ابدأ المحادثة"}</Btn>
           </form>
         ) : (
           <>
             <div className="chat-quick">
               {faq.slice(0, 4).map(([q, a]) => (
-                <button key={q} onClick={() => send(q, a)}>
+                <button key={q} onClick={() => send(q)}>
                   {q}
                 </button>
               ))}
@@ -475,7 +429,7 @@ function Chat({ onClose }) {
                 ) : (
                   m.text
                 )}
-                {m.from === "user" && <small>محلي فقط</small>}
+                <small>{m.time||new Date(m.createdAt||Date.now()).toLocaleTimeString("ar-PS",{hour:"2-digit",minute:"2-digit"})}{m.from==="user"&&readState===0?" · مقروءة":""}</small>
               </div>
             ))}
           </>
@@ -495,24 +449,7 @@ function Chat({ onClose }) {
               type="file"
               accept="image/*"
               disabled={attaching}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (
-                  file &&
-                  file.type.startsWith("image/") &&
-                  file.size < 5 * 1024 * 1024
-                ) {
-                  const reader = new FileReader();
-                  setAttaching(true);
-                  reader.onload = () => {
-                    setMessages((old) => [...old, { from: "user", image: reader.result }]);
-                  };
-                  reader.onerror = () => notify("تعذر قراءة الصورة، حاول مرة أخرى.");
-                  reader.onloadend = () => setAttaching(false);
-                  reader.readAsDataURL(file);
-                } else if (file) notify("اختر صورة أصغر من 5 ميجابايت.");
-                e.target.value = "";
-              }}
+              onChange={(e) => {const file=e.target.files?.[0];e.target.value="";attach(file);}}
             />
           </label>
           <input
@@ -525,7 +462,7 @@ function Chat({ onClose }) {
           <IconBtn
             name="send"
             label="إرسال الرسالة"
-            onClick={() => send(text)}
+            onClick={() => send(text)} disabled={sending}
           />
         </form>
       )}

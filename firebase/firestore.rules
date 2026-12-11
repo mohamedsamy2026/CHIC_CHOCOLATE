@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.chicAdmin == true; }
+    function owns(cid) { return request.auth != null && request.auth.uid == cid; }
+    match /chats/{cid} {
+      allow get: if admin() || owns(cid);
+      allow list: if admin();
+      allow write: if false;
+      match /messages/{mid} {
+        allow read: if admin() || owns(cid);
+        allow write: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

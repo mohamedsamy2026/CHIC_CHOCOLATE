@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import {useCatalog,resolveSlot} from '@/lib/catalog-context';
 import { brand } from '@/lib/catalog';
 
 export function InitialLoading() {
+  const src=resolveSlot(useCatalog(),40,brand('CHIC_Header_Lockup_Reference'));
   const [hydrating, setHydrating] = useState(true);
   useEffect(() => { setHydrating(false); }, []);
   if (!hydrating) return null;
   return <div className="chic-initial-loading" role="status" aria-label="جاري فتح CHIC CHOCOLATE">
-    <Image src={brand('CHIC_Header_Lockup_Reference')} width={220} height={83} alt="CHIC CHOCOLATE" loading="eager" />
+    <Image src={src} unoptimized={src.startsWith('https://')} width={220} height={83} alt="CHIC CHOCOLATE" loading="eager" />
     <span className="chic-spinner" aria-hidden="true" />
   </div>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {useCatalog,resolveImage} from "@/lib/catalog-context";
 import { useState } from "react";
 import Link from "./navigation-link";
 import { motion, useReducedMotion } from "motion/react";
@@ -15,16 +16,7 @@ import {
   Accordion,
   Dialog,
 } from "./ui";
-import {
-  categories,
-  featured,
-  flavors,
-  occasions,
-  faq,
-  photo,
-  brand,
-  settings,
-} from "@/lib/catalog";
+import { photo, brand } from "@/lib/catalog";
 const heroSlides = [
   {
     title: (
@@ -96,7 +88,7 @@ function HomeHero() {
           <SwiperSlide key={i}>
             <div className="hero-slide">
               <Pic
-                src={photo(s.image)}
+                src={photo(s.image)} slot={i}
                 className="hero-photograph"
                 priority={i === 0}
                 sizes="(max-width: 540px) 100vw, 65vw"
@@ -149,6 +141,7 @@ function HomeHero() {
   );
 }
 function Categories() {
+  const {categories}=useCatalog();
   return (
     <section className="home-categories ivory">
       <div className="wide">
@@ -181,7 +174,7 @@ function CustomBanner() {
     <section className="custom-banner dark wave-top">
       <Pic
         className="split-photo"
-        src={photo("Custom_Box_Banner_Photo")}
+        src={photo("Custom_Box_Banner_Photo")} slot={3}
         alt="علبة شوكولاتة كحلية"
       />
       <div className="split-fade" />
@@ -200,13 +193,12 @@ function CustomBanner() {
   );
 }
 function FlavorStrip() {
-  const picked = ["oreo", "ferrero", "lotus", "dubai"].map((id) =>
-    flavors.find((f) => f.id === id),
-  );
+  const {flavors}=useCatalog();
+  const picked = flavors.filter(f=>f.featured??["oreo","ferrero","lotus","dubai"].includes(f.id));
   return (
     <section className="flavor-strip ivory">
       <Pic
-        src={photo("Flavor_Section_Chocolate")}
+        src={photo("Flavor_Section_Chocolate")} slot={4}
         className="flavor-feature"
         alt="قطع شوكولاتة بحشوات متنوعة"
       />
@@ -235,10 +227,11 @@ function FlavorStrip() {
   );
 }
 function OccasionsStrip() {
+  const {occasions}=useCatalog();
   return (
     <section className="occasion-strip dark">
       <Pic
-        src={photo("Occasions_Gift_Box")}
+        src={photo("Occasions_Gift_Box")} slot={5}
         className="occasion-strip-photo"
         alt="علبة هدية"
       />
@@ -288,7 +281,7 @@ function Making() {
         {["Cocoa_Beans", "Making_Chocolate_Pour", "Making_Decoration"].map(
           (p, i) => (
             <Pic
-              src={photo(p)}
+              src={photo(p)} slot={6+i}
               key={p}
               alt={["الكاكاو", "شوكولاتة سائلة", "تزيين الشوكولاتة"][i]}
             />
@@ -328,7 +321,7 @@ function Story() {
               تعرف على قصتنا <Icon name="arrow" size={16} />
             </Btn>
           </div>
-          <Pic src={photo("Story_Chocolate_Photo")} alt="شوكولاتة مع فستق" />
+          <Pic src={photo("Story_Chocolate_Photo")} slot={9} alt="شوكولاتة مع فستق" />
         </div>
       </div>
     </section>
@@ -345,7 +338,7 @@ function HowOrder() {
           كيف تطلب من الموقع؟
         </Title>
         <div className="how-content">
-          <Pic src={photo("Order_Chocolate_Photo")} alt="" />
+          <Pic src={photo("Order_Chocolate_Photo")} slot={10} alt="" />
           <div className="order-steps">
             {[
               ["cart", "اختر ما تريد", "من منتجاتنا"],
@@ -368,26 +361,10 @@ function HowOrder() {
   );
 }
 function Reviews() {
+  const {reviews:reviewData}=useCatalog();
   const [swiper, setSwiper] = useState(null);
   const reduced = useReducedMotion();
-  const reviews = [
-    {
-      name: "هديل حمدان",
-      text: "واضح إنها معمولة بذوق وحب",
-    },
-    {
-      name: "جاسم فرعون",
-      text: "الطعم رهيب والتغليف فخم جدًا",
-    },
-    {
-      name: "مرح حمدان",
-      text: "جودة عالية واهتمام بالتفاصيل من أول قطعة لآخرها",
-    },
-    {
-      name: "عروب عوض",
-      text: "عنجد زاكية، من أول لقمة بتفرق",
-    },
-  ];
+  const reviews=reviewData.map(([name,text,stars])=>({name,text,stars}));
 
   return (
     <section className="reviews dark wave-top">
@@ -467,8 +444,9 @@ function Reviews() {
   );
 }
 function GalleryCare() {
+  const {gallery,settings}=useCatalog();
   const [selected, setSelected] = useState(null);
-  const gallery = ["Gallery_Assorted", "Gallery_Gift_Box", "Gallery_Pralines"];
+
   return (
     <section className="gallery-care wide section-pad">
       <div>
@@ -482,18 +460,18 @@ function GalleryCare() {
               onClick={() => setSelected(p)}
               aria-label="تكبير الصورة"
             >
-              <Pic src={photo(p)} alt="صورة شوكولاتة" />
+              <Pic src={p} />
             </button>
           ))}
         </div>
-        <a
+        {settings.instagram && <a
           className="text-link"
           href={settings.instagram}
           target="_blank"
           rel="noreferrer"
         >
           تابعنا على إنستغرام <Icon name="instagram" size={16} />
-        </a>
+        </a>}
       </div>
       <div>
         <Title>طريقة حفظ الشوكولاتة</Title>
@@ -515,7 +493,7 @@ function GalleryCare() {
         <Dialog title="معرض الصور" onClose={() => setSelected(null)}>
           <Pic
             className="gallery-expanded"
-            src={photo(selected)}
+            src={selected}
             alt="صورة مكبرة"
           />
         </Dialog>
@@ -524,17 +502,18 @@ function GalleryCare() {
   );
 }
 function AppFAQ() {
+  const {faqHome:faq}=useCatalog();
   return (
     <section className="app-faq dark">
       <div className="wide app-faq-grid">
         <div className="app-promo">
           <div className="phone-mock">
             <Pic
-              src={brand("CHIC_Original_Logo")}
+              src={brand("CHIC_Original_Logo")} slot={41}
               alt="هوية التطبيق"
               fit="contain"
             />
-            <Pic src={photo("Featured_Assorted_25")} alt="مجموعة شوكولاتة" />
+            <Pic src={photo("Featured_Assorted_25")} slot={11} alt="مجموعة شوكولاتة" />
           </div>
           <div>
             <h2>
@@ -563,6 +542,7 @@ function AppFAQ() {
   );
 }
 export default function Home() {
+  const {featured}=useCatalog();
   return (
     <>
       <HomeHero />

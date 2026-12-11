@@ -1,4 +1,5 @@
 "use client";
+import {useCatalog,resolveImage,resolveSlot} from "@/lib/catalog-context";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "./navigation-link";
@@ -16,16 +17,7 @@ import {
   ProductCarousel,
   notify,
 } from "./ui";
-import {
-  flavors,
-  shapes,
-  packaging,
-  colors,
-  occasions,
-  products,
-  photo,
-  featured,
-} from "@/lib/catalog";
+import { photo } from "@/lib/catalog";
 import { boxPrice, money, positive } from "@/lib/order";
 import { Benefits } from "./shop";
 function Section({ n, title, subtitle, children }) {
@@ -66,6 +58,7 @@ function PictureChoice({ items, value, onChange, small = false }) {
   );
 }
 function ColorChoice({ value, onChange }) {
+  const {colors}=useCatalog();
   return (
     <div className="color-choices">
       {colors.map(([name, color]) => (
@@ -92,23 +85,18 @@ function ColorChoice({ value, onChange }) {
     </div>
   );
 }
-const sizes = [
-  ["12", "صغيرة — 12 قطعة"],
-  ["25", "متوسطة — 25 قطعة"],
-  ["36", "كبيرة — 36 قطعة"],
-  ["64", "64 قطعة"],
-  ["flex", "حجم حسب العدد"],
-];
 const labelOf = (items, id) => items.find((o) => o.id === id)?.name || "";
 export function BoxBuilder() {
+  const data=useCatalog();
+  const {flavors,shapes,packaging,colors,sizes,prices,featured,settings}=data;
   const query = useSearchParams(),
     [selected, setSelected] = useState({}),
-    [shape, setShape] = useState("rectangle"),
-    [size, setSize] = useState("flex"),
+    [shape, setShape] = useState(shapes[0]?.id||""),
+    [size, setSize] = useState(sizes.find(x=>x[0]==="flex")?.[0]||sizes[0]?.[0]||""),
     [colored, setColored] = useState(false),
-    [color, setColor] = useState("وردي"),
+    [color, setColor] = useState(colors[0]?.[0]||"مخصص"),
     [customColor, setCustomColor] = useState(""),
-    [wrap, setWrap] = useState("classic"),
+    [wrap, setWrap] = useState(packaging[0]?.id||""),
     [gift, setGift] = useState(""),
     [notes, setNotes] = useState(""),
     [expanded, setExpanded] = useState(false),
@@ -120,10 +108,10 @@ export function BoxBuilder() {
   }, [query]);
   const list = flavors.filter((f) => selected[f.id] > 0),
     count = list.reduce((n, f) => n + selected[f.id], 0),
-    base = boxPrice(count, colored),
+    base = count*(colored?prices.colored:prices.normal),
     mismatch = size !== "flex" && count > Number(size),
     valid =
-      positive(count) &&
+      positive(count) && shapes.some(x=>x.id===shape) && packaging.some(x=>x.id===wrap) && sizes.some(x=>x[0]===size) &&
       !mismatch &&
       (!colored || color !== "مخصص" || customColor.trim());
   const details = [
@@ -141,7 +129,7 @@ export function BoxBuilder() {
     key: `custom-chocolate:${JSON.stringify(details)}`,
     productId: "custom-chocolate",
     name: "علبة شوكولاتة مخصصة",
-    image: photo("Builder_Box_Preview"),
+    image: resolveSlot(data,14,photo("Builder_Box_Preview")),
     quantity: 1,
     price: base,
     details,
@@ -149,16 +137,16 @@ export function BoxBuilder() {
   };
   const setCount = (id, n) => setSelected((s) => ({ ...s, [id]: n }));
   const images = [
-    photo("Builder_Box_Preview"),
-    shapes.find((s) => s.id === shape).image,
-    packaging.find((s) => s.id === wrap).image,
+    resolveSlot(data,14,photo("Builder_Box_Preview")),
+    shapes.find((s) => s.id === shape)?.image || resolveSlot(data,14,photo("Builder_Box_Preview")),
+    packaging.find((s) => s.id === wrap)?.image || resolveSlot(data,14,photo("Builder_Box_Preview")),
   ];
   return (
     <>
       <PageHero
         title="صمّم علبتك الخاصة"
         subtitle="اختر شكل العلبة وحجمها، وحدد النكهات والألوان والتغليف، واصنع علبة شوكولاتة فريدة تناسب ذوقك."
-        image={photo("Shop_Hero_Chocolate")}
+        image={photo("Shop_Hero_Chocolate")} slot={13}
       />
       <section className="wide builder-layout section-pad">
         <div className="builder-controls">
@@ -245,11 +233,11 @@ export function BoxBuilder() {
                     src={photo(
                       c ? "Shop_Occasion_Chocolate" : "Shop_Custom_Chocolate",
                     )}
-                    alt=""
+                    alt="" slot={c?30:29}
                   />
                   <div>
                     <strong>{c ? "شوكولاتة ملونة" : "شوكولاتة عادية"}</strong>
-                    <p>{c ? "2.5" : "2"} شيكل للحبة</p>
+                    <p>{c ? prices.colored : prices.normal} شيكل للحبة</p>
                   </div>
                   <i className="radio-dot" />
                 </button>
@@ -389,16 +377,17 @@ export function BoxBuilder() {
   );
 }
 export function Occasions() {
+  const {occasions,shapes,packaging,colors,sizes,prices,settings}=useCatalog();
   const params = useSearchParams(),
     [occasion, setOccasion] = useState(""),
     [other, setOther] = useState(""),
     [step, setStep] = useState(1),
     [date, setDate] = useState(""),
-    [color, setColor] = useState("ذهبي"),
+    [color, setColor] = useState(colors.find(x=>x[0]==="ذهبي")?.[0]||colors[0]?.[0]||"مخصص"),
     [customColor, setCustomColor] = useState(""),
-    [shape, setShape] = useState("rectangle"),
-    [size, setSize] = useState("flex"),
-    [wrap, setWrap] = useState("classic"),
+    [shape, setShape] = useState(shapes[0]?.id||""),
+    [size, setSize] = useState(sizes.find(x=>x[0]==="flex")?.[0]||sizes[0]?.[0]||""),
+    [wrap, setWrap] = useState(packaging[0]?.id||""),
     [print, setPrint] = useState(true),
     [phrase, setPhrase] = useState(""),
     [desc, setDesc] = useState(""),
@@ -415,7 +404,7 @@ export function Occasions() {
     valid2 =
       (color !== "مخصص" || customColor.trim()) &&
       (!print || phrase.trim() || idea.trim()),
-    valid3 = positive(qty) && (size === "flex" || qty <= Number(size)),
+    valid3 = shapes.some(x=>x.id===shape) && packaging.some(x=>x.id===wrap) && sizes.some(x=>x[0]===size) && positive(qty) && (size === "flex" || qty <= Number(size)),
     details = [
       `المناسبة: ${actual}`,
       date ? `تاريخ المناسبة: ${date}` : "",
@@ -440,7 +429,7 @@ export function Occasions() {
         occasions.find((o) => o.id === occasion)?.image ||
         photo("Occasion_Hero_Box"),
       quantity: 1,
-      price: qty * 3,
+      price: qty * prices.occasion,
       details,
       pending: true,
     };
@@ -464,7 +453,7 @@ export function Occasions() {
           </>
         }
         subtitle="تصاميم مميزة تناسب ذوقك، مع تخصيص الألوان والعبارات والتغليف."
-        image={photo("Occasion_Hero_Box")}
+        image={photo("Occasion_Hero_Box")} slot={19}
       >
         <Btn href="#occasion-form">
           <Icon name="gift" />
@@ -514,7 +503,7 @@ export function Occasions() {
       </section>
       <section className="occasion-form-section" id="occasion-form">
         <div className="wide section-pad">
-          <Title subtitle="أضف التفاصيل التي تعبر عنك — السعر 3 شيكل للحبة">
+          <Title subtitle={`أضف التفاصيل التي تعبر عنك — السعر ${prices.occasion} شيكل للحبة`}>
             خصص شوكولاتتك لمناسبتك
           </Title>
           <div className="occasion-form-layout">
@@ -735,9 +724,9 @@ export function Occasions() {
               </div>
               <div className="summary-price">
                 <strong>السعر الأساسي</strong>
-                <strong>{money(qty * 3)}</strong>
+                <strong>{money(qty * prices.occasion)}</strong>
               </div>
-              <p className="muted">3 شيكل للحبة · التجهيز خلال 24–48 ساعة</p>
+              <p className="muted">{prices.occasion} شيكل للحبة · {settings.preparation}</p>
             </aside>
           </div>
         </div>
@@ -747,6 +736,7 @@ export function Occasions() {
   );
 }
 export function Flavors() {
+  const {flavors}=useCatalog();
   const params = useSearchParams(),
     [mood, setMood] = useState(""),
     [q, setQ] = useState(""),
@@ -765,7 +755,7 @@ export function Flavors() {
       <PageHero
         title="اكتشف عالم النكهات"
         subtitle="ثماني عشرة نكهة، من الكلاسيكية إلى المقرمشة والكريمية. اكتشف ما يناسب ذوقك."
-        image={photo("Shop_Hero_Chocolate")}
+        image={photo("Shop_Hero_Chocolate")} slot={20}
       />
       <section className="wide section-pad">
         <Title>اختر مزاج الشوكولاتة</Title>

@@ -1,4 +1,5 @@
 "use client";
+import {useCatalog,resolveImage,resolveSlot} from "@/lib/catalog-context";
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "./navigation-link";
 import { useSearchParams } from "next/navigation";
@@ -21,14 +22,7 @@ import {
   Empty,
   Accordion,
 } from "./ui";
-import {
-  products,
-  categories,
-  flavors,
-  photo,
-  faq,
-  settings,
-} from "@/lib/catalog";
+import { photo } from "@/lib/catalog";
 import { line, money } from "@/lib/order";
 const categoryInfo = {
   dates: {
@@ -108,17 +102,19 @@ function SizePicker({ size, setSize, p }) {
   );
 }
 export function Shop() {
+  const {products,categories,flavors}=useCatalog();
   const params = useSearchParams(),
     [q, setQ] = useState(params.get("q") || ""),
     [cat, setCat] = useState(params.get("category") || ""),
     [flavor, setFlavor] = useState(params.get("flavor") || ""),
-    [max, setMax] = useState(192),
+    [max, setMax] = useState(Math.max(192,...products.map(p=>p.price))),
     [sort, setSort] = useState("featured"),
     [available, setAvailable] = useState(false),
     [view, setView] = useState("grid"),
     [quick, setQuick] = useState(null),
     [filterOpen, setFilterOpen] = useState(false);
   const categoryStripRef = useRef(null);
+  useEffect(()=>setMax(Math.max(192,...products.map(p=>p.price))),[products]);
 
   useEffect(() => {
     const strip = categoryStripRef.current;
@@ -172,7 +168,7 @@ export function Shop() {
         (!available || p.available) &&
         (p.prices?.small ?? p.price) <= max &&
         (!f || p.category === "custom") &&
-        matchesProduct(p, q)
+        matchesProduct(p, q, categories, flavors)
       );
     });
 
@@ -184,12 +180,12 @@ export function Shop() {
     if (sort === "desc") a.sort((a, b) => b.price - a.price);
 
     return a;
-  }, [cat, q, max, sort, flavor, available]);
+  }, [cat, q, max, sort, flavor, available,products,categories,flavors]);
   const reset = () => {
     setQ("");
     setCat("");
     setFlavor("");
-    setMax(192);
+    setMax(Math.max(192,...products.map(p=>p.price)));
     setAvailable(false);
     setSort("featured");
   };
@@ -205,7 +201,7 @@ export function Shop() {
             className={`shop-category ${!cat ? "chosen" : ""}`}
             onClick={() => setCat("")}
           >
-            <Pic src={photo("Shop_Hero_Chocolate")} alt="" />
+            <Pic src={photo("Shop_Hero_Chocolate")} slot={12} alt="" />
             <strong>جميع المنتجات</strong>
           </button>
           {categories.map((c) => (
@@ -300,7 +296,7 @@ export function Shop() {
               <input
                 type="range"
                 min="2"
-                max="192"
+                max={Math.max(192,...products.map(p=>p.price))}
                 value={max}
                 onChange={(e) => setMax(Number(e.target.value))}
               />
@@ -367,6 +363,7 @@ export function Benefits() {
   );
 }
 export function CategoryPage({ category }) {
+  const {products}=useCatalog();
   const info = categoryInfo[category],
     [quick, setQuick] = useState(null);
   return (
@@ -374,7 +371,7 @@ export function CategoryPage({ category }) {
       <PageHero
         title={info.title}
         subtitle={info.subtitle}
-        image={photo(info.image)}
+        image={photo(info.image)} slot={category==="dates"?15:17}
       >
         <Btn href="#packages">
           <Icon name="bag" />
@@ -403,7 +400,7 @@ export function CategoryPage({ category }) {
               ? "Dates_Chocolate_Pour"
               : "Featured_Assorted_25",
           )}
-          alt="شوكولاتة"
+          slot={category==="dates"?16:18} alt="شوكولاتة"
         />
         <div>
           <Title>
@@ -425,6 +422,8 @@ export function CategoryPage({ category }) {
   );
 }
 export function ProductDetails({ product: p }) {
+  const data=useCatalog();
+  const {products,flavors,faq,settings}=data;
   const [qty, setQty] = useState(1),
     [size, setSize] = useState("large"),
     [active, setActive] = useState(0),
@@ -432,9 +431,11 @@ export function ProductDetails({ product: p }) {
     [zoom, setZoom] = useState(false);
   const images = [
     p.image,
-    photo(p.category === "dates" ? "Dates_Platter" : "Product_Detail_Hero"),
-    photo("Product_Thumbnail_Closed_Box"),
-    photo("Product_Thumbnail_Assortment"),
+    ...(p.images||[
+    resolveSlot(data,p.category==="dates"?36:37,photo(p.category === "dates" ? "Dates_Platter" : "Product_Detail_Hero")),
+    resolveSlot(data,34,photo("Product_Thumbnail_Closed_Box")),
+    resolveSlot(data,35,photo("Product_Thumbnail_Assortment")),
+    ]),
   ];
   const item = line(p, qty, size),
     custom = ["custom", "occasions"].includes(p.category);

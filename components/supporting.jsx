@@ -1,5 +1,7 @@
 "use client";
+import {useCatalog,resolveImage} from "@/lib/catalog-context";
 import { useState } from "react";
+import {SocialIcon} from "./social-icon";
 import Link from "./navigation-link";
 import { useSearchParams } from "next/navigation";
 import { matchesSearch } from "@/lib/search";
@@ -22,17 +24,10 @@ import {
 } from "./ui";
 import { CartLines } from "./shell";
 import { useShop } from "@/lib/store";
-import {
-  products,
-  photo,
-  brand,
-  settings,
-  faq,
-  featured,
-  occasions,
-} from "@/lib/catalog";
+import { photo, brand } from "@/lib/catalog";
 import { money, total, safeUrl } from "@/lib/order";
 export function Cart() {
+  const {products}=useCatalog();
   const items = useShop((s) => s.items),
     notes = useShop((s) => s.notes),
     setNotes = useShop((s) => s.setNotes),
@@ -45,7 +40,7 @@ export function Cart() {
       <PageHero
         title="سلة مشترياتك"
         subtitle="راجع منتجاتك وعدّل خياراتك قبل الطلب عبر واتساب."
-        image={photo("Product_Detail_Hero")}
+        image={photo("Product_Detail_Hero")} slot={27}
       />
       <section className="wide section-pad">
         {items.length ? (
@@ -141,6 +136,7 @@ export function Cart() {
   );
 }
 export function Wishlist() {
+  const {products}=useCatalog();
   const params = useSearchParams(),
     favorites = useShop((s) => s.favorites),
     toggle = useShop((s) => s.toggle);
@@ -156,7 +152,7 @@ export function Wishlist() {
       <PageHero
         title="المفضلة"
         subtitle="منتجاتك المفضلة دائمًا بانتظارك."
-        image={photo("Custom_Box_Banner_Photo")}
+        image={photo("Custom_Box_Banner_Photo")} slot={28}
       />
       <section className="wide section-pad">
         <div className="panel-heading">
@@ -215,10 +211,10 @@ export function About() {
       <PageHero
         title="من نحن"
         subtitle="CHIC CHOCOLATE — لكل لحظة حكاية من الشوكولاتة"
-        image={photo("Hero_Box_Photography")}
+        image={photo("Hero_Box_Photography")} slot={21}
       />
       <section className="wide section-pad story-split">
-        <Pic src={photo("Product_Detail_Hero")} alt="علبة CHIC CHOCOLATE" />
+        <Pic src={photo("Product_Detail_Hero")} slot={22} alt="علبة CHIC CHOCOLATE" />
         <div>
           <Title>قصتنا</Title>
           <p>
@@ -255,7 +251,7 @@ export function About() {
           {["Cocoa_Beans", "Making_Chocolate_Pour", "Making_Decoration"].map(
             (p, i) => (
               <div key={p}>
-                <Pic src={photo(p)} alt="صور توضيحية للشوكولاتة" />
+                <Pic src={photo(p)} slot={23+i} alt="صور توضيحية للشوكولاتة" />
                 <h3>
                   {["اختر النكهات", "حدد التفاصيل", "اتفق معنا على التغليف"][i]}
                 </h3>
@@ -279,6 +275,7 @@ function ChatLink() {
   );
 }
 export function Contact() {
+  const {settings,faq,socials}=useCatalog();
   const number = settings.whatsapp.replace(/[+\s()-]/g, "");
   const valid = /^[1-9]\d{6,14}$/.test(number);
   return (
@@ -286,7 +283,7 @@ export function Contact() {
       <PageHero
         title="تواصل معنا"
         subtitle="نسعد بالإجابة عن استفساراتك ومساعدتك على اختيار الشوكولاتة المناسبة."
-        image={photo("Occasions_Gift_Box")}
+        image={photo("Occasions_Gift_Box")} slot={26}
       />
       <section className="wide section-pad contact-grid">
         <article className="surface-card">
@@ -295,7 +292,7 @@ export function Contact() {
           </div>
           <h2>خدمة العملاء</h2>
           <p>
-            للتواصل المباشر مع خدمة العملاء، استخدم واتساب. نافذة الشات الحالية تعرض إجابات محلية.
+            للتواصل المباشر مع خدمة العملاء، افتح المحادثة أو استخدم واتساب.
           </p>
           <ChatLink />
         </article>
@@ -325,22 +322,7 @@ export function Contact() {
           <h2>تابعنا</h2>
           <p>اكتشف صور المنتجات والهدايا عبر حساباتنا.</p>
           <div className="choice-row">
-            <a
-              className="btn btn-outline"
-              href={settings.instagram}
-              target="_blank"
-              rel="noreferrer"
-            >
-              إنستغرام
-            </a>
-            <a
-              className="btn btn-outline"
-              href={settings.snapchat}
-              target="_blank"
-              rel="noreferrer"
-            >
-              سناب شات
-            </a>
+            {socials.filter(([name])=>name!=='WhatsApp').map(([name,url])=><a key={name} className="btn btn-outline" href={url} target="_blank" rel="noreferrer"><SocialIcon name={name}/>{name}</a>)}
           </div>
         </article>
       </section>
@@ -357,11 +339,12 @@ export function Contact() {
   );
 }
 export function FAQ() {
+  const {faq}=useCatalog();
   const [q, setQ] = useState("");
   return (
     <>
       <PageHero
-        title="الأسئلة الشائعة"
+        title="الأسئلة الشائعة" slot={31}
         subtitle="كل ما تحتاج معرفته عن الطلب والتخصيص والتوصيل."
       />
       <section className="wide section-pad narrow">
@@ -394,7 +377,7 @@ const policies = {
     items: [
       [
         "المعلومات التي نستخدمها",
-        "في النسخة الحالية لا يتم إنشاء حسابات أو تخزين طلبات البيع في قاعدة بيانات. يتم حفظ السلة والمفضلة وبعض بيانات الشات التجريبي محليًا داخل متصفحك.",
+        "لا يتم إنشاء حسابات للعملاء أو تخزين طلبات البيع في قاعدة بيانات. تُحفظ السلة والمفضلة محليًا، وتستخدم خدمة المحادثة معرف جلسة خاصًا.",
       ],
       [
         "التواصل عبر واتساب",
@@ -402,11 +385,11 @@ const policies = {
       ],
       [
         "الشات داخل الموقع",
-        "الشات الحالي محاكاة محلية ولا تُرسل بياناته إلى الإدارة. عند تفعيل الشات الحقيقي ستُحدّث هذه السياسة لتوضيح تخزين الرسائل والصور ومدة الاحتفاظ بها.",
+        "تُرسل بيانات المحادثة (الاسم ورقم الهاتف الاختياري والرسائل والصور) لخدمة العملاء، وتُحفظ في Firebase وSupabase. قد يصل إشعار ببيانات الرسالة إلى مسؤول المتجر عبر Telegram. تُحذف المحادثة المغلقة ورسائلها وصورها وفق مدة الاحتفاظ المحددة من المتجر.",
       ],
       [
         "إدارة بياناتك",
-        "يمكنك حذف بيانات السلة والمفضلة والمحادثة التجريبية عبر إعدادات تخزين الموقع في المتصفح.",
+        "يمكنك حذف بيانات السلة والمفضلة من متصفحك، أو التواصل مع المتجر لطلب حذف المحادثة من الخادم. حذف بيانات المتصفح وحده لا يحذف بيانات المحادثة من الخادم.",
       ],
       [
         "تواصل معنا",
@@ -445,7 +428,7 @@ export function Policy({ type }) {
   const p = policies[type];
   return (
     <>
-      <PageHero title={p.title} subtitle={p.subtitle} />
+      <PageHero title={p.title} subtitle={p.subtitle} slot={type==="privacy"?32:33} />
       <section className="wide narrow section-pad">
         <article className="surface-card policy">
           {p.items.map(([t, d], i) => (
@@ -465,6 +448,7 @@ export function Policy({ type }) {
   );
 }
 export function DownloadApp() {
+  const {settings}=useCatalog();
   const url = safeUrl(settings.apk);
   return (
     <section className="download-page dark">
@@ -510,14 +494,14 @@ export function DownloadApp() {
         <div className="download-visual">
           <div className="phone-mock large-phone">
             <Pic
-              src={brand("CHIC_Original_Logo")}
+              src={brand("CHIC_Original_Logo")} slot={41}
               alt="شعار CHIC CHOCOLATE"
               fit="contain"
             />
-            <Pic src={photo("Hero_Box_Photography")} alt="شوكولاتة" />
+            <Pic src={photo("Hero_Box_Photography")} slot={38} alt="شوكولاتة" />
           </div>
           <Pic
-            src={photo("Custom_Box_Banner_Photo")}
+            src={photo("Custom_Box_Banner_Photo")} slot={39}
             alt=""
             className="download-photo"
           />
@@ -527,6 +511,7 @@ export function DownloadApp() {
   );
 }
 export function GiftFinder() {
+  const {products,occasions}=useCatalog();
   const [occasion, setOccasion] = useState(""),
     [budget, setBudget] = useState(75),
     [result, setResult] = useState(false);
