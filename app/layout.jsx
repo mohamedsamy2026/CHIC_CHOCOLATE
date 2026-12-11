@@ -34,8 +34,7 @@ export default async function Layout({ children }) {
   const data=await publicCatalog();
   return (
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
-      {" "}
-      <body>
+  <body>
         <noscript><style>{".chic-initial-loading{display:none}"}</style></noscript>
         <CatalogProvider data={data}><Shell>{children}</Shell></CatalogProvider>
         <SiteAnalytics />
