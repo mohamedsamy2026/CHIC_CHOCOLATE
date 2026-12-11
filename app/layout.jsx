@@ -2,6 +2,7 @@ import "./globals.css";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import SiteAnalytics from "@/components/site-analytics";
 import { Shell } from "@/components/shell";
 import { CatalogProvider } from '@/lib/catalog-context';
 import { publicCatalog } from '@/lib/server/catalog';
@@ -37,6 +38,7 @@ export default async function Layout({ children }) {
       <body>
         <noscript><style>{".chic-initial-loading{display:none}"}</style></noscript>
         <CatalogProvider data={data}><Shell>{children}</Shell></CatalogProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );

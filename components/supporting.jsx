@@ -388,6 +388,10 @@ const policies = {
         "تُرسل بيانات المحادثة (الاسم ورقم الهاتف الاختياري والرسائل والصور) لخدمة العملاء، وتُحفظ في Firebase وSupabase. قد يصل إشعار ببيانات الرسالة إلى مسؤول المتجر عبر Telegram. تُحذف المحادثة المغلقة ورسائلها وصورها وفق مدة الاحتفاظ المحددة من المتجر.",
       ],
       [
+        "تحليلات استخدام الموقع",
+        "بموافقتك، يستخدم الموقع Google Analytics لقياس زيارات الصفحات وفهم استخدام المتجر. تُستخدم معرّفات وملفات تعريف ارتباط للتحليلات، ولا نرسل أسماء العملاء أو أرقام هواتفهم أو محتوى محادثاتهم أو طلباتهم ضمن أحداث التحليلات. يمكنك رفض التحليلات أو تغيير اختيارك أدناه في أي وقت. للمزيد: https://policies.google.com/privacy",
+      ],
+      [
         "إدارة بياناتك",
         "يمكنك حذف بيانات السلة والمفضلة من متصفحك، أو التواصل مع المتجر لطلب حذف المحادثة من الخادم. حذف بيانات المتصفح وحده لا يحذف بيانات المحادثة من الخادم.",
       ],
@@ -439,6 +443,9 @@ export function Policy({ type }) {
               <p>{d}</p>
             </section>
           ))}
+          {type === "privacy" && process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+            <button type="button" onClick={() => window.dispatchEvent(new Event("chic-analytics-preferences"))} style={{ display: "block", marginBlock: "12px", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: 10, background: "var(--ivory)" }}>تغيير تفضيلات التحليلات</button>
+          )}
           <Btn href="/contact" variant="outline">
             تواصل معنا
           </Btn>
